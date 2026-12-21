@@ -1,0 +1,9 @@
+# Packages (npm install brings them back)
+node_modules/
+
+# Secrets: only the template may be public
+.env
+.env.*
+!.env.example
+
+*.log
