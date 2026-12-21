@@ -1,124 +1,152 @@
-# Koderz mobile
+# Koderz Mobile
 
-The Flutter app of Koderz, a platform for learning HTML, CSS and JavaScript. It logs in with Supabase and uses an Express API. The API is in the `backend` folder, a copy of the one of the website, and uses the same database.
+Koderz is a learning platform for HTML, CSS and JavaScript. This repository holds its mobile app, built with Flutter, together with the Express API it talks to. Students work through courses, take quizzes, earn certificates and practise in a coding game, code challenges and a live playground.
 
-## What is in the app
+## Features
 
-Everything from the website, with the same design as the website on a phone:
+- **Accounts**: sign up, log in, password reset by email, and a session that stays signed in
+- **Dashboard**: next lessons, course progress, stars, badges, level, streak and activity of the last 7 days
+- **Courses and lessons**: HTML, CSS and JavaScript lessons with runnable examples
+- **Quizzes**: an explanation for every answer and a history of recent results
+- **Certificates**: generated as a PDF when a course is completed
+- **Beeline**: a coding game where students program a bee through a garden
+- **Code challenges**: tasks that check the student's code automatically
+- **Playground**: an HTML, CSS and JavaScript editor with a console, templates, saved projects and download
+- **Profile**: name and profile picture
+- **Admin panel**: statistics, user management, and editing of lessons, questions, challenges, game levels and templates
 
-- **Start page, log in, create an account, forgot and new password.** You stay logged in
-- **Dashboard** with your next lessons, progress, stars, badges, level, streak and the last 7 days
-- **Courses and lessons** with examples that run in the lesson
-- **Quizzes** with an explanation for every answer, and your latest results
-- **Certificates** that you can print or save as PDF
-- **Beeline**, the coding game, and **code challenges** that check your code. Both also work without an account
-- **Playground** for HTML, CSS and JavaScript, with a console, templates, saved projects and a download. Also works without an account
-- **Profile** with your name and picture
-- **Admin** (only for admins): numbers, users, and editing lessons, questions, challenges, game levels and templates
+Beeline, the challenges and the playground also work without an account.
 
-## Run it in Chrome
+## Tech stack
 
-You need Flutter 3.50 or newer and Node.js 22 or newer.
+| Part | Technology |
+|---|---|
+| App | Flutter, Dart, Provider |
+| Authentication | Supabase Auth (`supabase_flutter`) |
+| API | Node.js 22, Express 5 |
+| Database | Supabase (PostgreSQL) |
+| Code execution | Sandboxed iframe (`allow-scripts` only), in a web view on Android |
+| PDF | `pdf`, `printing` |
 
-1. **Only the first time:** open a terminal in the `backend` folder, install the packages and make the settings file:
+## Architecture
 
-   ```powershell
-   npm install
-   Copy-Item .env.example .env
-   ```
+```
+Flutter app ──login──▶ Supabase Auth
+     │
+     └──Bearer token──▶ Express API (backend/) ──▶ Supabase database
+```
 
-   Fill in `backend/.env` with the values from Supabase (**Project Settings > API Keys**). They are the same as in the `.env` of the website.
+- The app signs in with Supabase Auth and sends the access token to the API as `Authorization: Bearer <token>`.
+- The API checks the token, reads and writes the database, and decides about roles, scores and certificates.
+- Student code never runs in the app itself, only inside a locked-down sandbox.
 
-2. In the `backend` folder, start the server and keep the window open:
+## Project structure
 
-   ```bash
-   npm run dev
-   ```
+```
+lib/
+├── main.dart, app.dart   app entry point, routing after login and logout
+├── navigation.dart       bottom tabs and page navigation
+├── config/               server settings, theme, course colours
+├── models/               API data classes
+├── services/             Supabase auth, API client, one service per API area
+├── state/                signed-in user and profile (ChangeNotifier)
+├── screens/              one folder per feature
+├── widgets/              shared UI; sandbox/ runs student code
+└── utils/                validators, syntax highlighting, game and challenge runners, rewards
+test/                     widget and unit tests with a fake server and login
+config/example.json       template for app settings
+backend/                  Express API, SQL migrations and seeds, API tests
+android/, web/            platform projects
+```
 
-   Check it at <http://localhost:5000/api/health>.
+## Getting started
 
-3. In a second terminal, in the `koderz-mobile` folder:
+### Requirements
 
-   ```bash
-   flutter pub get
-   flutter run -d chrome --web-port 5500
-   ```
+- Flutter 3.50 or newer
+- Node.js 22 or newer
+- A Supabase project
 
-**Don't run this backend and the website's server at the same time.** Both use port 5000. The app works with either one.
+### 1. Database
 
-Port 5500 matters. The server only answers browser addresses that it knows, and `http://localhost:5500` is one of them. To use another port, add its address to `CLIENT_ORIGIN` in `backend/.env`.
+In a new Supabase project, run the SQL files in `backend/database` in the SQL Editor, in the order of their numbers: first `migrations/`, then `seeds/`.
 
-## "Forgot password?"
+### 2. API
 
-The link in the email must come back to the app. Add these addresses once in Supabase, under **Authentication > URL Configuration > Redirect URLs**, and keep the ones that are there:
+```bash
+cd backend
+npm install
+```
 
-- `http://localhost:5500/**` for Chrome
-- `koderz://reset-password` for Android
+Create a file `backend/.env` with these four settings and fill in your own values: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `PORT`. Then start the server:
 
-## Settings
+```bash
+npm run dev
+```
 
-The Flutter app needs no settings on your own computer. The app uses the server at `http://localhost:5000` and asks it for the public Supabase settings (`GET /api/config`), like the website does.
+The API runs on `http://localhost:5000`. Check it at `http://localhost:5000/api/health`.
 
-For another server, copy `config/example.json` to `config/local.json`, fill it in, and run:
+### 3. App
+
+```bash
+flutter pub get
+flutter run -d chrome --web-port 5500
+```
+
+Use port 5500: the API only accepts browser requests from the addresses in `CLIENT_ORIGIN`, and `http://localhost:5500` is allowed by default.
+
+### Configuration
+
+With no settings, the app uses `http://localhost:5000` (`http://10.0.2.2:5000` in the Android emulator) and loads the public Supabase settings from `GET /api/config`.
+
+To point the app at another server, copy `config/example.json` to `config/local.json` and run with it:
 
 ```bash
 flutter run -d chrome --web-port 5500 --dart-define-from-file=config/local.json
 ```
 
-| Setting | What it is |
+| Setting | Description |
 |---|---|
-| `API_BASE_URL` | Address of the Koderz server |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Optional. Leave both empty to get them from the server |
+| `API_BASE_URL` | Address of the Koderz API |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Optional. Leave empty to load them from the API |
 
-The Supabase **secret** key belongs only in `backend/.env`, never in `config/` or `lib/`: everything in an app can be read by the people who install it. Git ignores `backend/.env` and `config/local.json`.
+The Supabase secret key belongs only in `backend/.env`. Never put it in `config/` or `lib/`. Both `backend/.env` and `config/local.json` are ignored by Git.
 
-## The backend is a copy
+### Password reset links
 
-The original is in the website project (`koderz/backend`). **Change the backend there first**, then copy the change here, or the two will drift apart. From the `koderz-mobile` folder, with the website folder next to it:
+For "Forgot password?" to return to the app, add these under **Authentication > URL Configuration > Redirect URLs** in Supabase:
 
-```powershell
-foreach ($name in 'config','middleware','routes','utils') { Copy-Item "../koderz/backend/$name/*" "backend/$name" -Recurse -Force }
-Copy-Item "../koderz/database/*" "backend/database" -Recurse -Force
-```
+- `http://localhost:5500/**` for the browser
+- `koderz://reset-password` for Android
 
-These files differ on purpose, so change them by hand: `app.js` and `server.js` (no web pages here), `package.json`, and the files in `tests/`. Also delete by hand what was deleted in the website. Then run `npm test` in `backend`.
-
-For a new, empty Supabase project, run the files in `backend/database` in the order of their numbers in the SQL Editor. Your existing project already has its tables.
-
-## Check the code
+## Tests
 
 ```bash
 flutter analyze
 flutter test
 ```
 
-And in the `backend` folder: `npm test`.
-
-The tests use a pretend login and a pretend server, so they need no internet and never touch real data.
-
-## Android
-
-The code is ready for Android, but it has not been tried there yet. It needs Android Studio (or the Android SDK). In the emulator the app uses `http://10.0.2.2:5000`, which is the emulator's address for your computer. A real phone needs the address of your computer in `API_BASE_URL`, such as `http://192.168.1.20:5000`. A release build needs a server with `https`.
-
-## Folders
-
-```
-lib/
-├── main.dart, app.dart   start of the app
-├── navigation.dart       the tabs, and opening pages
-├── config/               server address, colours and fonts
-├── models/               data from the API, as Dart classes
-├── services/             Supabase login, API calls, saving on the device
-├── state/                who is logged in (Provider)
-├── screens/              one folder for each part of the app
-├── widgets/              parts that screens share; sandbox/ runs code safely
-└── utils/                form rules, code colours, the game and challenge runners
-test/                     automated tests
-config/example.json       template for the app settings
-backend/                  the API: Express server, database files and their tests
+```bash
+cd backend
+npm test
 ```
 
-## Good to know
+The Flutter tests use a fake login and a fake server, so they need no network and never touch real data.
 
-- Code in the playground, projects and half-finished programs are saved on the device, like the website saves them in the browser. The website and the app don't share them. Stars, lessons and quizzes are in your account, so they are the same in both
-- The DM Sans and JetBrains Mono fonts are downloaded at the first start
+## Building for Android
+
+```bash
+flutter build apk --release --dart-define-from-file=config/local.json
+```
+
+The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. A release build needs an API served over `https`; plain `http` only works in debug builds. On a physical phone, set `API_BASE_URL` to an address the phone can reach.
+
+The app is developed and tested in Chrome. Android support is in place but has not been tested on a device yet.
+
+## License
+
+The API in `backend/` is released under the MIT License. See [backend/LICENSE](backend/LICENSE).
+
+## Credits
+
+Built by [muhammadahsxn](https://github.com/muhammadahsxn) as part of a mobile app development course.

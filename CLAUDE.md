@@ -60,10 +60,15 @@ The app looks and works like the website at phone width (800px and narrower). Wh
 Different on purpose: Run in Beeline scrolls the garden into view, code and projects are saved on the device and not shared with the website, "Full screen" in the playground opens a page of the app, the certificate is made as a PDF instead of printing the page, and password fields have a button that shows the password.
 
 ## Backend copy
-- The owner wanted this project to be self-contained. **The source is `../koderz/backend`.** A backend change belongs there first (by the owner, or in that project), then it is copied here. The README has the copy commands. Don't let the two drift apart.
+- The owner wanted this project to be self-contained. **The source is `../koderz/backend`.** A backend change belongs there first (by the owner, or in that project), then it is copied here. Don't let the two drift apart. Copy it from this folder with:
+  ```powershell
+  foreach ($name in 'config','middleware','routes','utils') { Copy-Item "../koderz/backend/$name/*" "backend/$name" -Recurse -Force }
+  Copy-Item "../koderz/database/*" "backend/database" -Recurse -Force
+  ```
+  Delete by hand what was deleted in the website, then run `npm test` in `backend/`. The README is for the public and leaves this out on purpose.
 - `config/`, `middleware/`, `routes/`, `utils/` and `database/` are exact copies. Different on purpose: `app.js` and `server.js` (no web pages), `package.json`, the paths and the "not found" check in `tests/`. `tests/project.test.js` is not here, because it tests the web pages.
 - It uses port 5000, like the website's server. Never run both at once.
-- `backend/.env` holds the secret key. Never print, copy or commit it; the owner fills it in. `backend/.env.example` is the template.
+- `backend/.env` holds the secret key. Never print, copy or commit it; the owner fills it in. It needs `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `PORT`. **Never create a `.env.example`** or any other env template: the owner does not want one.
 
 ## Settings
 - Without settings the app uses `http://localhost:5000` (`10.0.2.2` in the Android emulator) and reads the Supabase address and publishable key from `GET /api/config`.
@@ -103,7 +108,8 @@ Different on purpose: Run in Beeline scrolls the garden into view, code and proj
 - Not tried yet: Android, and anything with a real account (login, signup, reset email, uploading a picture to Supabase).
 
 ## Change log
-- **2026-12-21**: Added the missing `backend/.env.example` template before the first push to GitHub.
+- **2026-12-21**: Removed `backend/.env.example` and every mention of it, on the owner's wish. The README and this file now list the four settings `backend/.env` needs.
+- **2026-12-21**: Rewrote `README.md` as a public project README (features, stack, architecture, setup, tests, APK build, license). The backend copy steps moved here.
 - **2026-12-21**: Fixed Beeline, the challenges, the playground and the lesson examples in `flutter run`: messages of the locked page were lost, so the bee never flew. Run in Beeline now scrolls the garden into view on a phone.
 - **2026-12-20**: Built everything else from the website with the same design: start page, dashboard, courses, lessons, quizzes, certificates, Beeline, challenges, playground, profile editing, password reset and admin.
 - **2026-12-20**: Copied the backend, its database files and its API tests from the website into `backend/`, so that the project is self-contained.
