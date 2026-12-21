@@ -108,6 +108,7 @@ Different on purpose: Run in Beeline scrolls the garden into view, code and proj
 - Not tried yet: Android, and anything with a real account (login, signup, reset email, uploading a picture to Supabase).
 
 ## Change log
+- **2026-12-21**: The server's error for a missing setting no longer mentions `.env.example`. It now lists the settings that `backend/.env` needs (`backend/config/supabase.js`).
 - **2026-12-21**: Removed `backend/.env.example` and every mention of it, on the owner's wish. The README and this file now list the four settings `backend/.env` needs.
 - **2026-12-21**: Rewrote `README.md` as a public project README (features, stack, architecture, setup, tests, APK build, license). The backend copy steps moved here.
 - **2026-12-21**: Fixed Beeline, the challenges, the playground and the lesson examples in `flutter run`: messages of the locked page were lost, so the bee never flew. Run in Beeline now scrolls the garden into view on a phone.
